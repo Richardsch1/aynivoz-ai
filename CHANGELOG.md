@@ -1,5 +1,9 @@
 # Historial
 
+## 2026-11-28
+
+La opción comunitaria del selector de alcance usa la etiqueta más breve «Varias viviendas o comunidad». En el navegador integrado se comprobó que aparece completa a 320 píxeles, donde la etiqueta anterior se cortaba. Se conserva el valor de la opción y la descripción completa del alcance en el borrador; no cambia el flujo de revisión ni la integración opcional con Claude.
+
 ## 2026-11-27
 
 Los campos de tipo de problema y alcance se apilan cuando el formulario no tiene espacio suficiente para dos columnas. A 700 píxeles de ventana se comprobó que las opciones seleccionadas, antes cortadas, aparecen completas. Se conserva el orden de teclado y el flujo de revisión; la legibilidad en pantallas más pequeñas sigue dependiendo del ancho, la fuente y el control nativo.

@@ -2,6 +2,22 @@
 
 Este registro describe cambios y comprobaciones realmente realizados. No representa uso comunitario ni resultados de impacto.
 
+## 2026-11-28 · Alcance legible a 320 píxeles
+
+**Estado y pendiente:** copia local limpia, sin cambios ajenos, coincidente con el remoto `6736c380dbb7a6021953d31bcd3c611dfaba786b` tras actualizar la referencia. Se revisaron las instrucciones, el estado de Git y el pendiente documentado el día 27. No se encontraron instrucciones locales adicionales ni se leyeron archivos de entorno privados.
+
+**Reproducción y cambio:** en IAB, Windows, a 320 × 900 píxeles, la etiqueta seleccionada «Varias viviendas o una comunidad» seguía cortándose dentro de un campo de 269 píxeles. Se acortó únicamente el texto de esa opción a «Varias viviendas o comunidad», conservando ambos conceptos, su valor `comunidad`, el selector nativo y el tamaño de letra. Se confirmó visualmente la etiqueta completa en el mismo ancho. La frase del borrador sigue siendo «Varias viviendas o una comunidad»; no se cambian el dominio, el cliente JavaScript, el servidor, los datos autorizados a Claude ni la revisión humana.
+
+**Verificación:** servidor temporal en loopback con entorno vacío explícito, sin leer `.env` ni habilitar Claude. Se comprobaron las flechas entre hogar y comunidad, Tab hacia la zona general y foco visible. Al pasar por 390, 700, 1000 y 1280 píxeles se conservó la selección y no apareció desplazamiento horizontal del documento. Con el ejemplo ficticio a 320 píxeles, el registro enfocó el borrador con alcance completo y descarga bloqueada hasta revisar. Cambiar a hogar descartó el borrador y la revisión anteriores; registrar de nuevo produjo el alcance «Una vivienda» con revisión pendiente. Se borró el contenido de prueba y se guardó una captura local fuera del repositorio. No se descargaron archivos ni se presentaron solicitudes.
+
+Se añade el recorrido manual reproducible en [PRUEBAS.md](PRUEBAS.md) y se amplía la prueba existente del borrador para exigir ambas descripciones completas de alcance. No se cuenta el recorrido manual como una prueba automática nueva. El recorte observado a 320 píxeles queda resuelto para IAB con la fuente probada; no se acredita legibilidad con cualquier configuración ni conformidad con WCAG.
+
+**Comprobaciones locales:** Windows, Node v24.12.0. `npm run check`, `npm test`, `git diff --check` y `npm audit --omit=dev --audit-level=high` terminaron sin errores. Aprobaron las 77 pruebas automáticas y la auditoría no reportó vulnerabilidades. No se usaron claves reales ni datos de ciudadanos.
+
+**Fuentes:** hoy, 28 de noviembre, las cuatro fuentes primarias del [catálogo](FUENTES.md) devolvieron HTTP 418. El texto oficial indexado coincidió con los contactos y propósitos y mostraba rastreos de tres a cuatro meses. Se mantienen contactos y fecha de verificación del 27 de octubre; el índice no acredita disponibilidad actual y los bloqueos no prueban enlaces rotos.
+
+**Publicación y próximos pasos:** confirmar el commit remoto y CI en Node 22 y 24 antes de terminar; los resultados locales no acreditan por sí solos la ejecución remota. Siguen pendientes el zoom al 200 %, otras fuentes y navegadores, lectores de pantalla y validación comunitaria. Una eventual prueba real de Anthropic requiere consentimiento y presupuesto propios. No se añaden dependencias, telemetría ni gastos ni se atribuyen métricas, adopción, impacto validado o elegibilidad para Claude for OSS.
+
 ## 2026-11-27 · Columnas según el espacio del formulario
 
 **Estado inicial:** copia local limpia, sin cambios ajenos pendientes, y `main` coincidente con el remoto `8820a019e680c9de0e3e4a6103078918609d88c2` tras consultar GitHub. Se revisaron instrucciones, código, pruebas y pendientes. No se encontraron instrucciones locales adicionales ni se leyeron archivos de entorno privados.

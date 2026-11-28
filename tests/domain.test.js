@@ -136,6 +136,8 @@ test('borrador refleja hechos como no verificados y no inventa autoridad', () =>
   assert.match(draft, /BORRADOR PARA REVISIÓN — NO PRESENTADO/);
   assert.match(draft, /sin verificación independiente/);
   assert.match(draft, /Prestador competente: confirmar/);
+  assert.match(draft, /Alcance reportado: Varias viviendas o una comunidad\n/);
+  assert.match(createDraft({ ...example, scope: 'hogar' }), /Alcance reportado: Una vivienda\n/);
   assert.ok(draft.includes(example.description));
   assert.ok(!draft.includes('Sedapal'));
 });

@@ -67,7 +67,7 @@ Prueba manual de regresión en el navegador integrado (IAB), Windows, sin Claude
 
 ### Procedimiento para repetir la regresión
 
-1. Inicia la aplicación con Claude desactivado. Abre una ventana de prueba de 700 × 1000 píxeles y selecciona las dos opciones anteriores.
+1. Inicia la aplicación con Claude desactivado. Abre una ventana de prueba de 700 × 1000 píxeles y selecciona «Falta o interrupción de agua» y el alcance comunitario (etiqueta actual: «Varias viviendas o comunidad»).
 2. Comprueba visualmente el texto, además de medir los campos: ahora deben estar uno debajo del otro y mostrar completas esas dos opciones en este entorno. La medida de `scrollWidth` de un selector nativo no demuestra que su texto esté completo.
 3. Usa Tab desde el tipo de problema y confirma que el siguiente campo es el alcance, con foco visible. Cambia el ancho sin recargar: conserva las selecciones.
 4. Repite en los anchos de la tabla. Comprueba también que el ancho desplazable del documento no supera su ancho interior. La barra de desplazamiento vertical reduce el espacio interior; no se debe comparar solo con el ancho exterior de la ventana.
@@ -89,7 +89,21 @@ Prueba manual de regresión en el navegador integrado (IAB), Windows, sin Claude
 
 Las medidas corresponden a IAB con su fuente y barra de desplazamiento en Windows. No se observó desplazamiento horizontal de la página en esos anchos y las selecciones se conservaron al cambiar de tamaño. A 700 píxeles se confirmó visualmente el texto completo; a 1280, los campos volvieron a dos columnas con ambas opciones completas. Se comprobó el recorrido de revisión del paso 5 sin descargar ni presentar una solicitud y con Claude desactivado.
 
-**Límite observado:** a 320 píxeles, el campo de alcance permanece en una columna pero su texto seleccionado sigue cortándose parcialmente. El cambio no acredita legibilidad completa con cualquier ancho o fuente. Siguen pendientes ese caso estrecho, el zoom al 200 %, otros navegadores y lectores de pantalla. Los valores, etiquetas, orden del documento y comportamiento de los controles no se modifican.
+**Límite observado el 27 de noviembre:** a 320 píxeles, el campo de alcance permanecía en una columna pero su texto seleccionado se cortaba parcialmente. La revisión del día 28, descrita abajo, aborda ese caso en IAB. La distribución por columnas no acredita legibilidad completa con cualquier ancho o fuente. En esta revisión del día 27 no se modificaron los valores, etiquetas, orden del documento ni comportamiento de los controles; no se probaron el zoom al 200 %, otros navegadores ni lectores de pantalla.
+
+## Etiqueta del alcance a 320 píxeles: 2026-11-28
+
+Prueba manual en IAB en Windows, con Claude desactivado. La etiqueta anterior «Varias viviendas o una comunidad» se volvió a comprobar cortada en una ventana de 320 × 900 píxeles. Tras acortarla a «Varias viviendas o comunidad», se vio completa en el mismo campo de 269 píxeles; no se redujo el tamaño de letra ni se cambió el control nativo. El valor seleccionado siguió siendo `comunidad`.
+
+Para repetir la comprobación:
+
+1. Abre esa ventana, selecciona el alcance comunitario y comprueba visualmente que se ve la etiqueta entera. No basta con consultar el texto del DOM ni el `scrollWidth` del selector.
+2. Desde el selector de tipo de problema, usa Tab para llegar al alcance. Con las flechas arriba y abajo cambia entre `hogar` y `comunidad`; el siguiente Tab debe llevar a la zona general. Comprueba el foco visible.
+3. Cambia a anchos de 390, 700, 1000 y 1280 píxeles sin recargar: comprueba que se conserva la selección y que el documento no adquiere desplazamiento horizontal.
+4. Vuelve a 320 píxeles, carga el ejemplo ficticio, revisa su privacidad y registra. El borrador debe recibir foco y mantener la frase completa «Alcance reportado: Varias viviendas o una comunidad», con descarga bloqueada hasta revisar.
+5. Confirma la revisión y cambia el alcance a «Una vivienda». El borrador anterior debe desaparecer y la descarga quedar bloqueada. Registra de nuevo y comprueba «Alcance reportado: Una vivienda», sin revisión confirmada. Borra el contenido de prueba al terminar.
+
+Los cinco pasos se comprobaron; no se descargaron archivos ni se presentaron solicitudes. Se guardó una captura local fuera del repositorio. La prueba de dominio existente del borrador añade comprobaciones de ambas frases completas; la suite conserva 77 pruebas automáticas, sin contar este recorrido manual como un grupo nuevo. La legibilidad visual acreditada se limita a IAB con la fuente probada a 320 píxeles: siguen pendientes otras fuentes, zoom al 200 %, otros navegadores y lectores de pantalla.
 
 ## CI
 
