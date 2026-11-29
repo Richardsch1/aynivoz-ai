@@ -1,5 +1,9 @@
 # Historial
 
+## 2026-11-29
+
+La API local de ayuda opcional acepta el tipo JSON sin distinguir mayúsculas en su nombre, por ejemplo `Application/JSON`. Antes rechazaba esa forma equivalente con HTTP 415. Se conservan los rechazos de otros tipos y los controles de origen, tamaño, consentimiento y campos permitidos antes de contactar al proveedor.
+
 ## 2026-11-28
 
 La opción comunitaria del selector de alcance usa la etiqueta más breve «Varias viviendas o comunidad». En el navegador integrado se comprobó que aparece completa a 320 píxeles, donde la etiqueta anterior se cortaba. Se conserva el valor de la opción y la descripción completa del alcance en el borrador; no cambia el flujo de revisión ni la integración opcional con Claude.

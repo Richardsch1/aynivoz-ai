@@ -39,7 +39,7 @@ export function createApp({ env = process.env, fetchImpl = fetch, now = Date.now
       if (req.method === 'POST' && path === '/api/assist') {
         const origin = `http://${req.headers.host}`;
         if (req.headers.origin !== origin || (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site'] !== 'same-origin')) return send(403, { error: 'Origen no permitido.' });
-        if (req.headers['content-type']?.split(';')[0].trim() !== 'application/json') return send(415, { error: 'Usa JSON.' });
+        if (req.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json') return send(415, { error: 'Usa JSON.' });
         if (Number(req.headers['content-length']) > 4096) return send(413, { error: 'Solicitud demasiado grande.' });
         let body = '';
         let bytes = 0;

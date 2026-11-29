@@ -22,6 +22,8 @@ Persona → consentimiento opcional → tipo + alcance → servidor → Anthropi
 
 No existen endpoints para almacenar reportes, enviar cartas, subir archivos ni buscar ciudadanos. No hay persistencia, autenticación, base de datos ni seguimiento real. Los campos libres nunca se incluyen en peticiones al servidor. El adaptador no expone la clave a la interfaz y no recibe URLs del cliente.
 
+La ruta opcional `POST /api/assist` exige `Content-Type: application/json` y admite diferencias de mayúsculas en tipo y subtipo, como `Application/JSON`. Compara la parte anterior al primer `;`, admitiendo parámetros sin analizarlos por completo ni seleccionar otra codificación. Un tipo ausente o diferente devuelve HTTP 415. La cabecera no sustituye el origen permitido, el límite de 4 KiB ni la validación estricta de tipo, alcance y consentimiento; estos controles se aplican antes de contactar al proveedor.
+
 Cambiar cualquier campo del reporte invalida el borrador y cancela la petición de IA pendiente. Editar el borrador desmarca la revisión. Revocar consentimiento descarta respuestas pendientes; no puede deshacer una petición ya transmitida. La sugerencia nunca se inserta automáticamente en el documento.
 
 ## Opciones deliberadas

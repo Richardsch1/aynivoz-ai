@@ -96,6 +96,61 @@ test('valida tamaño, tipo de contenido y sintaxis', async t => {
   assert.equal((await post('{')).status, 400);
   assert.equal((await post(input, { 'Content-Type': 'text/plain' })).status, 415);
 });
+
+test('HTTP JSON admite mayúsculas y parámetros con una sola llamada y revisión humana', async t => {
+  let calls = 0;
+  const { post } = await instance(t, { env, fetchImpl: async (_url, options) => {
+    calls += 1;
+    const body = JSON.parse(options.body);
+    assert.deepEqual(JSON.parse(body.messages[0].content), {
+      tipo: 'Falta o interrupción de agua', alcance: 'Varias viviendas o una comunidad',
+    });
+    return Response.json({ stop_reason: 'end_turn', content: [{ type: 'text', text: sentence }] });
+  } });
+  const types = ['application/json', 'application/json; charset=utf-8', 'Application/JSON', 'APPLICATION/JSON; Charset=UTF-8', 'Application/Json \t; charset=utf-8'];
+  for (const [index, type] of types.entries()) {
+    const response = await post(input, { 'Content-Type': type });
+    assert.equal(response.status, 200, type);
+    assert.deepEqual(await response.json(), { sentence, reviewRequired: true });
+    assert.equal(calls, index + 1, 'una llamada por petición aceptada, sin reintentos');
+  }
+});
+
+test('HTTP JSON conserva rechazos de tipo, origen y datos antes de llamar al proveedor', async t => {
+  let calls = 0;
+  const { url, post } = await instance(t, { env, fetchImpl: async () => {
+    calls += 1;
+    return Response.json({ stop_reason: 'end_turn', content: [{ type: 'text', text: sentence }] });
+  } });
+  for (const type of ['', 'text/plain', 'application/jsonp', 'application/problem+json', 'application/octet-stream', 'application/json, text/plain', 'Application/JSON, text/plain']) {
+    const response = await post(input, { 'Content-Type': type });
+    assert.equal(response.status, 415, type);
+    assert.deepEqual(await response.json(), { error: 'Usa JSON.' });
+  }
+  const absentType = new Request(url + '/api/assist', {
+    method: 'POST', headers: { Origin: url }, body: Buffer.from(JSON.stringify(input)),
+  });
+  assert.equal(absentType.headers.get('content-type'), null);
+  const rejectedType = await fetch(absentType);
+  assert.equal(rejectedType.status, 415);
+  assert.deepEqual(await rejectedType.json(), { error: 'Usa JSON.' });
+  for (const headers of [{ Origin: 'https://example.invalid' }, { Origin: '' }, { 'Sec-Fetch-Site': 'cross-site' }]) {
+    const response = await post(input, { 'Content-Type': 'APPLICATION/JSON', ...headers });
+    assert.equal(response.status, 403);
+    await response.arrayBuffer();
+  }
+  for (const body of ['{', { ...input, consent: false }, { ...input, scope: ['comunidad'] }, { ...input, description: 'EJEMPLO FICTICIO. Texto excluido del proveedor.' }]) {
+    const response = await post(body, { 'Content-Type': 'APPLICATION/JSON; charset=utf-8' });
+    assert.equal(response.status, 400);
+    await response.arrayBuffer();
+  }
+  assert.equal(calls, 0);
+  const accepted = await post(input, { 'Content-Type': 'APPLICATION/JSON; charset=utf-8' });
+  assert.equal(accepted.status, 200);
+  assert.deepEqual(await accepted.json(), { sentence, reviewRequired: true });
+  assert.equal(calls, 1);
+});
+
 test('limita cuerpo aunque se envíe por fragmentos sin content-length', async t => {
   const { url } = await instance(t);
   const status = await new Promise((resolve, reject) => {

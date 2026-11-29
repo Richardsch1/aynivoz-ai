@@ -2,6 +2,24 @@
 
 Este registro describe cambios y comprobaciones realmente realizados. No representa uso comunitario ni resultados de impacto.
 
+## 2026-11-29 · Tipos JSON equivalentes en la API local
+
+**Estado inicial:** copia limpia, sin cambios ajenos pendientes, coincidente con el remoto `0a07916bea75dad9dc8b76493f9ffc399440290e` tras actualizar su referencia. Se revisaron las instrucciones, el estado de Git y los pendientes; no se encontraron instrucciones locales adicionales ni se leyeron archivos de entorno privados.
+
+**Problema reproducido:** con un servidor temporal en loopback y Claude desactivado, una solicitud válida declarada como `application/json` llegaba al aviso HTTP 503 de integración apagada, mientras el mismo cuerpo con `Application/JSON` o `APPLICATION/JSON; charset=UTF-8` se rechazaba antes con HTTP 415. Los dos grupos nuevos también fallaron contra el código anterior: el caso válido en mayúsculas devolvía 415 en lugar de 200 y un JSON malformado con esa cabecera devolvía 415 en lugar de 400. El navegador del producto ya envía el tipo en minúsculas; se corrige compatibilidad de la API, sin atribuir un fallo visible del formulario ni un incidente de datos.
+
+**Cambio:** la comparación del tipo de entrada normaliza a minúsculas únicamente la parte anterior al primer `;`, después de retirar espacios de sus extremos. Se admite el mismo tipo JSON escrito con otra combinación de mayúsculas, conservando el tratamiento previo de los parámetros. No se añade un analizador completo de la cabecera ni soporte de otros formatos o codificaciones. Los tipos ausentes o diferentes siguen devolviendo HTTP 415; el origen permitido, el tamaño máximo, el consentimiento y los campos cerrados siguen comprobándose antes de contactar al proveedor. La plantilla local, la revisión humana y la integración desde servidor conservan su funcionamiento.
+
+**Verificación local:** Windows, Node v24.12.0. La suite completa aprobó 79 de 79 pruebas, incluidos dos grupos nuevos de HTTP real con proveedor simulado. Se comprobaron cinco variantes JSON con respuesta exacta y revisión requerida, proyección de solo dos opciones y una llamada por intento aceptado. Se rechazaron siete tipos vacíos, próximos o mezclados y una cabecera de tipo realmente ausente con el mismo error 415; también origen ajeno o vacío, petición cruzada, sintaxis inválida, falta de consentimiento, tipo incorrecto de una opción y texto adicional. Esos rechazos no llamaron al proveedor ni agotaron la cuota: el intento explícito válido posterior obtuvo 200 con una sola llamada.
+
+`npm run check`, `npm test`, `git diff --check` y `npm audit --omit=dev --audit-level=high` terminaron sin errores; la auditoría no reportó vulnerabilidades. No se usaron claves reales ni datos de ciudadanos, no se hicieron llamadas reales a Anthropic ni se añadieron dependencias, telemetría o gastos. Esta revisión del servidor no incluyó un nuevo recorrido de navegador.
+
+**Referencia técnica:** [RFC 9110, sección 8.3.1](https://www.rfc-editor.org/rfc/rfc9110.html#section-8.3.1), consultada el 29 de noviembre de 2026. Define la comparación de tipo y subtipo sin distinguir mayúsculas. La corrección se limita a esa comparación y no acredita conformidad integral con la RFC. El contrato local se documenta en [ARQUITECTURA.md](ARQUITECTURA.md).
+
+**Contraste de fuentes:** las cuatro fuentes primarias del [catálogo](FUENTES.md) devolvieron HTTP 418 hoy. El texto oficial indexado coincidió con contactos y propósitos; sus rastreos indicaban tres a cuatro meses. Se conservan los contactos y la fecha de verificación del 27 de octubre, sin atribuir disponibilidad actual al índice ni considerar los bloqueos prueba de enlaces rotos.
+
+**Publicación y próximos pasos:** confirmar el commit remoto y CI en Node 22 y 24 antes de terminar; los resultados locales no confirman por sí solos la ejecución remota. Siguen pendientes el zoom al 200 %, otras tipografías y navegadores, lectores de pantalla y validación comunitaria. Una eventual prueba con una cuenta real de Anthropic requiere consentimiento y presupuesto propios. No se atribuyen adopción, métricas o impacto validado ni se promete elegibilidad para Claude for OSS.
+
 ## 2026-11-28 · Alcance legible a 320 píxeles
 
 **Estado y pendiente:** copia local limpia, sin cambios ajenos, coincidente con el remoto `6736c380dbb7a6021953d31bcd3c611dfaba786b` tras actualizar la referencia. Se revisaron las instrucciones, el estado de Git y el pendiente documentado el día 27. No se encontraron instrucciones locales adicionales ni se leyeron archivos de entorno privados.
