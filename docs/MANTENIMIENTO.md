@@ -2,6 +2,24 @@
 
 Este registro describe cambios y comprobaciones realmente realizados. No representa uso comunitario ni resultados de impacto.
 
+## 2026-11-30 · Integridad de las frases Unicode del proveedor
+
+**Estado inicial:** copia limpia, sin cambios ajenos, coincidente con el remoto `8bc0991402c16e18404067d2c66f48a085ae963c` tras actualizar la referencia. Se revisaron las instrucciones, el estado de Git y los pendientes. No se encontraron instrucciones locales adicionales ni se leyeron archivos de entorno privados.
+
+**Problema reproducido:** una frase simulada con un sustituto UTF-16 aislado escapado dentro del JSON pasaba el adaptador y la API devolvía HTTP 200. Los bytes del cuerpo eran UTF-8 válidos: el problema aparecía después de analizar el escape JSON. La cadena resultante no estaba bien formada y cambiaba al convertirla a UTF-8 mediante un Blob nativo de Node en memoria. Se reprodujo con sustitutos altos y bajos, sin usar datos de ciudadanos. No se observó un incidente real, un cambio en pantalla ni un archivo descargado.
+
+**Cambio:** la frase final, después de unir los bloques y retirar espacios de sus extremos, debe pasar `String.prototype.isWellFormed()`. Un sustituto sin pareja provoca el rechazo completo con el mismo error HTTP 502 genérico, sin devolver el texto, repararlo ni reintentar automáticamente. Los pares válidos y la prosa española conservan el comportamiento anterior. La comprobación se limita a la frase que utiliza el producto; no recorre metadatos ignorados ni acredita exactitud, seguridad semántica o detección exhaustiva de datos personales. El flujo local sin API, la revisión humana y los datos mínimos enviados permanecen iguales.
+
+**Verificación local:** Windows, Node v24.12.0. Con el código anterior, el grupo positivo nuevo pasó y los otros dos fallaron por aceptar la frase incompleta y devolver 200 en lugar de 502. Tras añadir el control, la suite completa aprobó 82 de 82 pruebas. Los tres grupos nuevos cubren sustitutos aislados en distintas posiciones, orden invertido y un par partido entre bloques que se separan con un espacio; cuerpos JSON con UTF-8 válido; pares astrales válidos, español, marcas combinantes en NFD y U+FFFD literal; y un par válido escapado en JSON ASCII, sin normalización. El Blob local de prueba conservó exactamente los textos permitidos. La prueba de API exige el error público exacto, una llamada por intento, página local disponible y recuperación mediante otro intento explícito con revisión requerida.
+
+`npm run check`, `npm test`, `git diff --check` y `npm audit --omit=dev --audit-level=high` terminaron sin errores; la auditoría no reportó vulnerabilidades. Se usaron proveedor y credenciales ficticios, sin llamadas reales a Anthropic, datos de ciudadanos, dependencias nuevas, telemetría o gastos. Esta revisión del servidor no incluyó un recorrido de navegador ni una nueva comprobación de archivo descargado.
+
+**Referencias técnicas:** [RFC 8259, sección 8.2](https://www.rfc-editor.org/rfc/rfc8259.html#section-8.2), [definición de isWellFormed en ECMAScript](https://tc39.es/ecma262/#sec-string.prototype.iswellformed) y [novedades de Node 20.0.0](https://nodejs.org/en/blog/release/v20.0.0), consultadas el 30 de noviembre de 2026. La RFC describe el problema de interoperabilidad de sustitutos sin pareja; el método se incorporó a Node antes del mínimo 22 del proyecto. Node 24 se comprobó localmente; el resultado de Node 22 debe confirmarse en CI.
+
+**Contraste de fuentes:** las cuatro fuentes primarias del [catálogo](FUENTES.md) devolvieron HTTP 418 hoy. El texto oficial indexado coincidió con contactos y propósitos, con rastreos de tres a cuatro meses. Se mantienen contactos y fecha de verificación del 27 de octubre; el índice no acredita disponibilidad actual y los bloqueos no prueban enlaces rotos.
+
+**Publicación y próximos pasos:** confirmar el commit remoto y CI en Node 22 y 24 antes de terminar; los resultados locales no acreditan por sí solos la ejecución remota. Siguen pendientes el zoom al 200 %, otras tipografías y navegadores, lectores de pantalla y validación comunitaria. Una prueba con una cuenta real de Anthropic requiere consentimiento y presupuesto propios. No se atribuyen métricas, adopción o impacto validado ni se promete elegibilidad para Claude for OSS.
+
 ## 2026-11-29 · Tipos JSON equivalentes en la API local
 
 **Estado inicial:** copia limpia, sin cambios ajenos pendientes, coincidente con el remoto `0a07916bea75dad9dc8b76493f9ffc399440290e` tras actualizar su referencia. Se revisaron las instrucciones, el estado de Git y los pendientes; no se encontraron instrucciones locales adicionales ni se leyeron archivos de entorno privados.

@@ -487,6 +487,69 @@ test('API rechaza la sugerencia con decimal Unicode y recupera el flujo sin rein
   assert.deepEqual(await recovered.json(), { sentence, reviewRequired: true });
   assert.equal(calls, 2);
 });
+
+test('rechaza sustitutos UTF-16 aislados en la frase aunque el JSON tenga UTF-8 válido', async () => {
+  const texts = [
+    [`\ud800${sentence}`], [`${sentence}\udc00`],
+    ['Solicito revisar \ud800 el servicio de agua.'],
+    ['Solicito revisar \udc00 el servicio de agua.'],
+    ['Solicito revisar \udc00\ud800 el servicio de agua.'],
+    ['Solicito revisar el servicio \ud83d', '\udca7 en la zona ficticia.'],
+  ];
+  for (const parts of texts) {
+    // JSON serialization escapes isolated code units; this is not invalid UTF-8.
+    const bytes = Buffer.from(JSON.stringify({
+      stop_reason: 'end_turn', content: parts.map(text => ({ type: 'text', text })),
+    }));
+    assert.doesNotThrow(() => new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+    await assert.rejects(suggestSentence(input, {
+      env, fetchImpl: async () => providerStream([bytes]).response,
+    }), { message: 'AI_UNSAFE_OUTPUT' }, JSON.stringify(parts));
+  }
+});
+
+test('conserva pares astrales, español, marcas combinantes y U+FFFD sin reparar la frase', async () => {
+  const spanish = 'EJEMPLO FICTICIO. Solicito revisar ma\u00f1ana la presi\u00f3n y la atenci\u00f3n de agua.';
+  for (const text of [`${spanish} \ud83d\udca7`, `${spanish.normalize('NFD')} \ud83c\udf31`, `${spanish} \ufffd`]) {
+    const result = await suggestSentence(input, {
+      env, fetchImpl: async () => Response.json({ stop_reason: 'end_turn', content: [{ type: 'text', text }] }),
+    });
+    assert.equal(result, text);
+    assert.equal(result.isWellFormed(), true);
+    assert.equal(await new Blob([result]).text(), text, 'la codificación del Blob local de prueba conserva el texto');
+  }
+  const escapedJson = '{"stop_reason":"end_turn","content":[{"type":"text","text":"Solicito revisar man\\u0303ana la presio\\u0301n del agua \\ud83d\\udca7."}]}';
+  const expected = 'Solicito revisar man\u0303ana la presio\u0301n del agua \ud83d\udca7.';
+  assert.equal(await suggestSentence(input, {
+    env, fetchImpl: async () => new Response(escapedJson, { headers: { 'content-type': 'application/json' } }),
+  }), expected);
+});
+
+test('API descarta sustitutos UTF-16 aislados sin eco y admite otro intento sin reintentar', async t => {
+  let calls = 0;
+  const unsafe = 'EJEMPLO FICTICIO. Solicito revisar \ud800 el servicio de agua.';
+  const { url, post } = await instance(t, { env, fetchImpl: async () => {
+    calls += 1;
+    return Response.json({
+      stop_reason: 'end_turn', content: [{ type: 'text', text: calls === 1 ? unsafe : sentence }],
+      padding: env.ANTHROPIC_API_KEY,
+    });
+  } });
+  const rejected = await post(input);
+  assert.equal(rejected.status, 502);
+  assert.deepEqual(await rejected.json(), {
+    error: 'No se pudo obtener una sugerencia segura. El borrador local sigue disponible.',
+  });
+  assert.equal(calls, 1);
+  const page = await fetch(url);
+  assert.equal(page.status, 200);
+  assert.match(await page.text(), /id="report-form"/);
+  const recovered = await post(input);
+  assert.equal(recovered.status, 200);
+  assert.deepEqual(await recovered.json(), { sentence, reviewRequired: true });
+  assert.equal(calls, 2);
+});
+
 test('rechaza controles de presentación en cualquier posición de la sugerencia', async () => {
   const outputs = [
     `\u202a${sentence}`, `Solicito\u202b revisar el servicio de agua.`, `${sentence}\u202c`,

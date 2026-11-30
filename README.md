@@ -77,6 +77,8 @@ El cuerpo de respuesta del proveedor se limita a **32 KiB antes de analizar el J
 
 Si la respuesta contiene bytes UTF-8 inválidos, se descarta completa en lugar de sustituir silenciosamente letras dañadas. Se conserva el borrador local y no hay reintentos automáticos. Una codificación válida no garantiza que la frase sea correcta: debes revisarla.
 
+También se descartan frases con sustitutos UTF-16 sin pareja, aunque lleguen escapadas dentro de un JSON con bytes UTF-8 válidos. No se reparan automáticamente. Las tildes y los caracteres que usan pares válidos, como el símbolo de una gota, se conservan; la revisión humana sigue siendo necesaria.
+
 Referencia técnica: [Messages API de Anthropic](https://platform.claude.com/docs/en/api/overview). El adaptador usa la versión estable `2023-06-01`, todavía documentada; el modelo se configura en servidor.
 
 ## Fuentes y cobertura

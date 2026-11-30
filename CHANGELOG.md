@@ -1,5 +1,9 @@
 # Historial
 
+## 2026-11-30
+
+La ayuda opcional descarta frases con sustitutos UTF-16 sin pareja, aunque estén escapados dentro de JSON con bytes UTF-8 válidos. Evita aceptar ese texto y que cambie posteriormente al codificarse; no lo repara automáticamente. Conserva los caracteres válidos, el error genérico, el borrador local y la revisión humana, sin reintentos automáticos.
+
 ## 2026-11-29
 
 La API local de ayuda opcional acepta el tipo JSON sin distinguir mayúsculas en su nombre, por ejemplo `Application/JSON`. Antes rechazaba esa forma equivalente con HTTP 415. Se conservan los rechazos de otros tipos y los controles de origen, tamaño, consentimiento y campos permitidos antes de contactar al proveedor.
