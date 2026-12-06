@@ -1,5 +1,9 @@
 # Historial
 
+## 2026-12-06
+
+La comprobación previa a publicar reconoce nombres privados de entorno como `.ENV` y `.eNv.Production`, tanto en el disco como en cualquier componente de las rutas del índice de Git. Rechaza directorios con esos nombres antes de recorrerlos y mantiene sin leer el archivo regular local `.env` con cualquier combinación de mayúsculas. Solo permite la excepción escrita exactamente `.env.example`, que sigue sometida al escaneo de contenido. Las reglas para ignorar archivos también contemplan variantes de mayúsculas; no sustituyen la comprobación del índice ni la revisión humana.
+
 ## 2026-11-30
 
 La ayuda opcional descarta frases con sustitutos UTF-16 sin pareja, aunque estén escapados dentro de JSON con bytes UTF-8 válidos. Evita aceptar ese texto y que cambie posteriormente al codificarse; no lo repara automáticamente. Conserva los caracteres válidos, el error genérico, el borrador local y la revisión humana, sin reintentos automáticos.

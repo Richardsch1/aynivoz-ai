@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { copyFile, mkdir, mkdtemp, rm, stat, unlink, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, rm, rmdir, stat, unlink, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import os from 'node:os';
@@ -17,12 +17,11 @@ const privateValue = ['BEGIN', 'DATOS REALES'].join(' ') + ': TEST_ONLY_FIXTURE'
 async function copyMinimalProject(root) {
   await mkdir(path.join(root, 'scripts'), { recursive: true });
   await mkdir(path.join(root, 'public'), { recursive: true });
-  for (const file of ['scripts/check.js', 'public/catalog.js']) {
+  for (const file of ['scripts/check.js', 'public/catalog.js', '.gitignore']) {
     await copyFile(path.join(projectRoot, file), path.join(root, file));
   }
   await writeFile(path.join(root, 'package.json'), JSON.stringify({ type: 'module' }));
   await writeFile(path.join(root, 'public/app.js'), 'export const testOnly = true;\n');
-  await writeFile(path.join(root, '.gitignore'), '.env\n.env.*\n!.env.example\n');
 }
 
 function git(root, args) {
@@ -40,7 +39,10 @@ async function fixture(t, initializeGit = true) {
     await rm(target, { recursive: true, force: true });
   });
   await copyMinimalProject(root);
-  if (initializeGit) git(root, ['init', '--quiet']);
+  if (initializeGit) {
+    git(root, ['init', '--quiet']);
+    git(root, ['config', 'core.ignorecase', 'false']);
+  }
   return root;
 }
 
@@ -138,4 +140,66 @@ test('check usa un Gitfile válido para permitir el entorno local y rechazarlo s
   assert.notEqual(tracked.status, 0);
   assert.match(tracked.stdout + tracked.stderr, /No incluyas archivos de entorno privados/u);
   assert.ok(!(tracked.stdout + tracked.stderr).includes(privateValue));
+});
+
+test('check permite el entorno local con mayúsculas sin leerlo y Git lo mantiene ignorado', async t => {
+  const root = await fixture(t);
+  for (const file of ['.ENV', '.eNv']) {
+    await writeFile(path.join(root, file), privateValue);
+    const result = check(root);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(git(root, ['check-ignore', '--', file]).trim(), file);
+    assert.ok(!(result.stdout + result.stderr).includes(privateValue));
+    await unlink(path.join(root, file));
+  }
+});
+
+test('check rechaza variantes privadas con mayúsculas en el índice aunque falten en disco', async t => {
+  const root = await fixture(t);
+  for (const file of ['.ENV', '.eNv.Production', 'zona ficticia/.EnV', 'zona ficticia/.ENV.EXAMPLE', '.env.EXAMPLE', 'zona ficticia/.EnV/config.txt']) {
+    const full = path.join(root, file);
+    await mkdir(path.dirname(full), { recursive: true });
+    await writeFile(full, privateValue);
+    git(root, ['add', '--force', '--', file]);
+    await unlink(full);
+    if (file.endsWith('/config.txt')) await rmdir(path.dirname(full));
+    const result = check(root);
+    const output = result.stdout + result.stderr;
+    assert.notEqual(result.status, 0, file);
+    assert.match(output, /No incluyas archivos de entorno privados/u);
+    assert.ok(!output.includes(privateValue));
+    git(root, ['rm', '--cached', '--force', '--', file]);
+  }
+});
+
+test('check rechaza variantes mixtas en disco por su nombre y sigue examinando la plantilla exacta', async t => {
+  const root = await fixture(t);
+  for (const file of ['.eNv.Production', 'zona ficticia/.ENV.EXAMPLE', '.env.EXAMPLE']) {
+    const full = path.join(root, file);
+    await mkdir(path.dirname(full), { recursive: true });
+    await writeFile(full, privateValue);
+    const result = check(root);
+    const output = result.stdout + result.stderr;
+    assert.notEqual(result.status, 0, file);
+    assert.match(output, /No incluyas archivos de entorno privados/u);
+    assert.ok(!output.includes(privateValue));
+    await unlink(full);
+  }
+  for (const directory of ['.env', '.ENV', '.eNv.Production', 'zona ficticia/.ENV.EXAMPLE']) {
+    const full = path.join(root, directory);
+    await mkdir(full, { recursive: true });
+    await writeFile(path.join(full, 'config.txt'), privateValue);
+    const result = check(root);
+    const output = result.stdout + result.stderr;
+    assert.notEqual(result.status, 0, directory);
+    assert.match(output, /No incluyas archivos de entorno privados/u);
+    assert.ok(!output.includes(privateValue));
+    await unlink(path.join(full, 'config.txt'));
+    await rmdir(full);
+  }
+  await writeFile(path.join(root, '.env.example'), privateValue);
+  const template = check(root);
+  assert.notEqual(template.status, 0);
+  assert.match(template.stdout + template.stderr, /No publicar datos ciudadanos\./u);
+  assert.ok(!(template.stdout + template.stderr).includes(privateValue));
 });

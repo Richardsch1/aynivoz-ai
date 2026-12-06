@@ -1,6 +1,6 @@
 node_modules/
-.env
-.env.*
+.[eE][nN][vV]
+.[eE][nN][vV].*
 !.env.example
 coverage/
 *.log

@@ -5,6 +5,10 @@ import path from 'node:path';
 import { CHANNELS } from '../public/catalog.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+function isPrivateEnvironmentName(name) {
+  const normalized = name.toLowerCase();
+  return normalized === '.env' || (normalized.startsWith('.env.') && name !== '.env.example');
+}
 const gitDirectory = path.join(root, '.git');
 let hasOwnGit = false;
 try { await lstat(gitDirectory); hasOwnGit = true; }
@@ -19,10 +23,7 @@ if (hasOwnGit) {
     cwd: root, env: gitEnvironment, encoding: 'utf8', windowsHide: true, timeout: 5000,
   });
   if (tracked.error || tracked.status !== 0) throw new Error('No se pudo comprobar el índice de Git.');
-  const privateEnvironment = tracked.stdout.split('\0').some(file => {
-    const name = path.posix.basename(file);
-    return name === '.env' || (name.startsWith('.env.') && name !== '.env.example');
-  });
+  const privateEnvironment = tracked.stdout.split('\0').some(file => file.split('/').some(isPrivateEnvironmentName));
   if (privateEnvironment) throw new Error('No incluyas archivos de entorno privados en Git. Mantén .env local y usa .env.example como plantilla.');
 } else {
   console.warn('No se comprobó el índice de Git: esta copia no contiene metadatos propios.');
@@ -30,10 +31,11 @@ if (hasOwnGit) {
 let checked = 0;
 async function scan(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
-    if (['.git', 'node_modules', 'coverage', '.env'].includes(entry.name)) continue;
+    if (['.git', 'node_modules', 'coverage'].includes(entry.name)) continue;
+    if (entry.isFile() && entry.name.toLowerCase() === '.env') continue;
+    if (isPrivateEnvironmentName(entry.name)) throw new Error('No incluyas archivos de entorno privados.');
     const full = path.join(directory, entry.name);
     if (entry.isDirectory()) { await scan(full); continue; }
-    if (entry.name.startsWith('.env.') && entry.name !== '.env.example') throw new Error('No incluyas archivos de entorno privados.');
     if (entry.name.endsWith('.js')) {
       const result = spawnSync(process.execPath, ['--check', full], { encoding: 'utf8' });
       if (result.status !== 0) throw new Error(result.stderr);
