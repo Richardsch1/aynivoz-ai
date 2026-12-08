@@ -2,6 +2,22 @@
 
 Este registro describe cambios y comprobaciones realmente realizados. No representa uso comunitario ni resultados de impacto.
 
+## 2026-12-08 · Diagnóstico de sintaxis sin copiar contenido del archivo
+
+**Estado inicial:** copia limpia y sincronizada con el remoto `c9ed38cc28354740e4ff1d9da20a8a89cc58b7b2`, sin cambios ajenos. Se revisaron las instrucciones y los pendientes. No se leyeron archivos de entorno privados.
+
+**Problema reproducido:** un archivo JavaScript regular ficticio con sintaxis inválida y un marcador sintético de datos privados en la misma línea provocó que el comprobador imprimiera esa línea. Reenviaba el diagnóstico de `node --check` antes de analizar los patrones del contenido. La nueva regresión de privacidad falló con el código anterior y el grupo de compatibilidad pasó; no se observó una filtración real.
+
+**Cambio y límites:** se sustituye únicamente el diagnóstico de ese subproceso por un mensaje fijo en español, sin añadir su línea, ruta de archivo examinado ni detalle interno al mensaje. La comprobación sigue fallando y pide revisar localmente sin publicar datos privados. El código válido conserva el análisis de patrones. No se promete ocultar todos los errores: el runtime puede mostrar la pila del propio comprobador y los fallos de carga de módulos iniciales quedan fuera. Tampoco se cambian los enlaces simbólicos, el flujo local del producto, la revisión humana ni Claude opcional desde servidor.
+
+**Verificación local:** Windows, Node v24.12.0. Pasaron las 87 pruebas, incluidos dos grupos nuevos con proyectos temporales y archivos regulares sintéticos. Cubren sintaxis inválida con marcador de datos o clave ficticia, ausencia del valor y la línea en el diagnóstico, aceptación de JavaScript válido y rechazo de sus patrones privados sin reproducirlos. No requieren privilegios para enlaces ni crean commits o conexiones de red en los fixtures. `npm run check`, `npm test`, `git diff --check` y `npm audit --omit=dev --audit-level=high` terminaron sin errores; la auditoría no reportó vulnerabilidades.
+
+**Referencia técnica:** la [documentación de Node 22 para --check](https://nodejs.org/download/release/v22.23.0/docs/api/cli.html#-c---check), consultada el 8 de diciembre de 2026, define la comprobación de sintaxis sin ejecutar el script. No garantiza que los diagnósticos omitan el contenido; el eco de la línea se acreditó con la regresión ficticia.
+
+**Fuentes:** el 8 de diciembre las cuatro URLs oficiales del [catálogo](FUENTES.md) quedaron inaccesibles mediante la herramienta, sin código HTTP confirmado. El texto oficial indexado coincide en contactos y propósitos; SUNASS muestra rastreos de cuatro meses y Aquafono aparece en un alias oficial con rastreo de cinco meses. No se confirmó una redirección actual. Se conservan los contactos y la fecha de verificación del 27 de octubre; el índice no confirma disponibilidad actual ni el bloqueo demuestra enlaces rotos.
+
+**Próximos pasos:** confirmar el commit remoto y CI en Node 22 y 24 antes de terminar. Siguen pendientes la descarga en Chrome, zoom al 200 %, lectores de pantalla y validación comunitaria; el bloqueo de la herramienta de navegador documentado previamente continúa pendiente. Esta revisión no incluye un nuevo recorrido de navegador ni una descarga. No se usaron claves reales de Anthropic ni datos reales de ciudadanos ni se añadieron dependencias, telemetría, gastos, despliegues o llamadas reales a Anthropic. No se atribuyen adopción, métricas o impacto ni se promete elegibilidad para Claude for OSS.
+
 ## 2026-12-06 · Nombres privados de entorno con mayúsculas
 
 **Estado inicial:** se retomaron tres regresiones locales pendientes del comprobador, sin otros cambios locales. La copia coincidía con el remoto `a82d997ace2fc071756a8e7f116bb11532dc981d` tras actualizar su referencia. Se revisaron las instrucciones y los pendientes sin leer configuraciones privadas.

@@ -1,5 +1,9 @@
 # Historial
 
+## 2026-12-08
+
+Los fallos de la comprobación de sintaxis JavaScript conservan el rechazo y muestran un aviso genérico en español. Ya no se copia el diagnóstico del subproceso, que podía incluir una línea con datos privados antes del escaneo de patrones. Se mantiene el análisis de contenido del código válido; la protección se limita a ese diagnóstico.
+
 ## 2026-12-06
 
 La comprobación previa a publicar reconoce nombres privados de entorno como `.ENV` y `.eNv.Production`, tanto en el disco como en cualquier componente de las rutas del índice de Git. Rechaza directorios con esos nombres antes de recorrerlos y mantiene sin leer el archivo regular local `.env` con cualquier combinación de mayúsculas. Solo permite la excepción escrita exactamente `.env.example`, que sigue sometida al escaneo de contenido. Las reglas para ignorar archivos también contemplan variantes de mayúsculas; no sustituyen la comprobación del índice ni la revisión humana.

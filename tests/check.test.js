@@ -203,3 +203,35 @@ test('check rechaza variantes mixtas en disco por su nombre y sigue examinando l
   assert.match(template.stdout + template.stderr, /No publicar datos ciudadanos\./u);
   assert.ok(!(template.stdout + template.stderr).includes(privateValue));
 });
+
+test('check rechaza JavaScript inválido sin reproducir líneas ni valores privados del diagnóstico', async t => {
+  const root = await fixture(t);
+  const file = path.join(root, 'sintaxis-ficticia.js');
+  const syntheticKey = 'sk-ant-' + 'x'.repeat(24);
+  for (const value of [privateValue, syntheticKey]) {
+    await writeFile(file, `const testOnlyInvalid = ; // ${value}\n`);
+    const result = check(root);
+    const output = result.stdout + result.stderr;
+    assert.notEqual(result.status, 0);
+    assert.match(output, /No se pudo comprobar la sintaxis JavaScript\. Revisa el código localmente sin publicar datos privados\./u);
+    assert.ok(!output.includes(value));
+    assert.ok(!output.includes('const testOnlyInvalid'));
+    assert.ok(!output.includes('SyntaxError'));
+  }
+});
+
+test('check conserva la aceptación de JavaScript válido y el rechazo de patrones privados sin eco', async t => {
+  const root = await fixture(t);
+  const file = path.join(root, 'sintaxis-ficticia.js');
+  await writeFile(file, "export const example = 'EJEMPLO FICTICIO: presión y saneamiento';\n");
+  const valid = check(root);
+  assert.equal(valid.status, 0, valid.stderr);
+  for (const value of [privateValue, 'sk-ant-' + 'x'.repeat(24)]) {
+    await writeFile(file, `export const testOnly = ${JSON.stringify(value)};\n`);
+    const result = check(root);
+    const output = result.stdout + result.stderr;
+    assert.notEqual(result.status, 0);
+    assert.match(output, /No publicar datos ciudadanos\.|Posible secreto/u);
+    assert.ok(!output.includes(value));
+  }
+});

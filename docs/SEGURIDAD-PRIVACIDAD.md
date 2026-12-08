@@ -44,6 +44,8 @@ La comprobación de publicación consulta únicamente nombres del índice normal
 
 El escaneo del disco omite sin leer únicamente el archivo regular local de nombre básico `.env`, con cualquier combinación de mayúsculas. Las demás variantes privadas, incluidos directorios y enlaces con nombres privados, provocan un rechazo antes de leer o recorrer su contenido. La comprobación no modifica el índice. Un fallo al consultar Git la bloquea sin mostrar su detalle interno. Sin `.git` propio conserva el escaneo de archivos con un aviso y no consulta un repositorio ancestro. Esto no analiza secretos históricos, índices alternativos, enlaces con otros nombres ni todos los nombres o formatos posibles de credenciales.
 
+Cuando falla el subproceso `node --check` de un archivo JavaScript durante el escaneo, se mantiene el rechazo y se muestra un mensaje fijo en español. No se reenvía su diagnóstico, que puede incluir una línea completa del archivo antes de que el escáner revise su contenido. El código JavaScript válido sigue pasando por el detector de patrones habitual. El aviso pierde el detalle de la sintaxis para evitar copiar esos valores a los registros de la comprobación. Esto no filtra todos los mensajes del runtime, no cubre errores al cargar el propio comprobador o sus imports iniciales y no añade aislamiento frente a enlaces simbólicos con otros nombres.
+
 | Riesgo | Control y límite |
 | --- | --- |
 | Exposición de claves | Variables de entorno del servidor; archivos privados ignorados; respuesta de configuración con solo un booleano; lista cerrada de archivos públicos. |

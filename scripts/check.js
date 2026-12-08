@@ -38,7 +38,7 @@ async function scan(directory) {
     if (entry.isDirectory()) { await scan(full); continue; }
     if (entry.name.endsWith('.js')) {
       const result = spawnSync(process.execPath, ['--check', full], { encoding: 'utf8' });
-      if (result.status !== 0) throw new Error(result.stderr);
+      if (result.status !== 0) throw new Error('No se pudo comprobar la sintaxis JavaScript. Revisa el código localmente sin publicar datos privados.');
     }
     const content = await readFile(full, 'utf8');
     if (/(?:sk-ant-[a-zA-Z0-9_-]{20,}|gh[pousr]_[a-zA-Z0-9]{25,}|github_pat_[a-zA-Z0-9_]{30,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)/u.test(content)) throw new Error(`Posible secreto en ${entry.name}.`);
