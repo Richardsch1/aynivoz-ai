@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { copyFile, mkdir, mkdtemp, rm, rmdir, stat, unlink, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, rm, rmdir, stat, symlink, unlink, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import os from 'node:os';
@@ -234,4 +234,52 @@ test('check conserva la aceptación de JavaScript válido y el rechazo de patron
     assert.match(output, /No publicar datos ciudadanos\.|Posible secreto/u);
     assert.ok(!output.includes(value));
   }
+});
+
+test('check rechaza enlaces a archivos externos y enlaces rotos antes de leerlos', async t => {
+  const parent = await fixture(t, false);
+  const root = path.join(parent, 'proyecto');
+  await copyMinimalProject(root);
+  const target = path.join(parent, 'destino-ficticio.txt');
+  await writeFile(target, `export const testOnly = ${JSON.stringify(privateValue)};\n`);
+  const firstLink = path.join(root, 'enlace-ficticio.txt');
+  try { await symlink(target, firstLink, 'file'); }
+  catch (error) {
+    if (process.platform === 'win32' && ['EPERM', 'EACCES', 'ENOTSUP'].includes(error.code)) {
+      t.skip('Windows no permite crear enlaces de archivo con los permisos actuales.');
+      return;
+    }
+    throw error;
+  }
+  for (const file of ['enlace-ficticio.txt', 'enlace-ficticio.js', 'enlace-roto.txt']) {
+    const full = path.join(root, file);
+    if (full !== firstLink) await symlink(file === 'enlace-roto.txt' ? path.join(parent, 'inexistente.txt') : target, full, 'file');
+    const result = check(root);
+    const output = result.stdout + result.stderr;
+    assert.notEqual(result.status, 0);
+    assert.match(output, /No se permiten enlaces ni archivos especiales en la comprobación\./u);
+    assert.ok(!output.includes(privateValue));
+    assert.ok(!output.includes('destino-ficticio.txt'));
+    await unlink(full);
+  }
+});
+
+test('check rechaza el directorio público enlazado antes de importar su catálogo externo', async t => {
+  const parent = await fixture(t, false);
+  const root = path.join(parent, 'proyecto');
+  await copyMinimalProject(root);
+  const external = path.join(parent, 'directorio-ficticio');
+  await mkdir(external);
+  const flag = path.join(external, 'test-only-imported.flag');
+  await writeFile(path.join(external, 'catalog.js'), "import { writeFileSync } from 'node:fs';\nwriteFileSync(new URL('./test-only-imported.flag', import.meta.url), 'TEST_ONLY');\nexport const CHANNELS = [];\n");
+  await writeFile(path.join(external, 'app.js'), 'export const testOnly = true;\n');
+  for (const file of ['app.js', 'catalog.js']) await unlink(path.join(root, 'public', file));
+  await rmdir(path.join(root, 'public'));
+  await symlink(external, path.join(root, 'public'), process.platform === 'win32' ? 'junction' : 'dir');
+  const result = check(root);
+  const output = result.stdout + result.stderr;
+  await assert.rejects(stat(flag), { code: 'ENOENT' });
+  assert.notEqual(result.status, 0);
+  assert.match(output, /No se permiten enlaces ni archivos especiales en la comprobación\./u);
+  assert.ok(!output.includes('directorio-ficticio'));
 });

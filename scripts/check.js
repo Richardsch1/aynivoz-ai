@@ -2,7 +2,6 @@ import { lstat, readdir, readFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { CHANNELS } from '../public/catalog.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 function isPrivateEnvironmentName(name) {
@@ -34,6 +33,7 @@ async function scan(directory) {
     if (['.git', 'node_modules', 'coverage'].includes(entry.name)) continue;
     if (entry.isFile() && entry.name.toLowerCase() === '.env') continue;
     if (isPrivateEnvironmentName(entry.name)) throw new Error('No incluyas archivos de entorno privados.');
+    if (!entry.isFile() && !entry.isDirectory()) throw new Error('No se permiten enlaces ni archivos especiales en la comprobación.');
     const full = path.join(directory, entry.name);
     if (entry.isDirectory()) { await scan(full); continue; }
     if (entry.name.endsWith('.js')) {
@@ -47,6 +47,7 @@ async function scan(directory) {
   }
 }
 await scan(root);
+const { CHANNELS } = await import('../public/catalog.js');
 for (const channel of CHANNELS) if (new URL(channel.url).hostname !== 'www.gob.pe') throw new Error('Revisar fuente no oficial.');
 const client = await readFile(path.join(root, 'public/app.js'), 'utf8');
 if (/innerHTML|localStorage|sessionStorage|indexedDB/u.test(client)) throw new Error('El cliente debe usar texto seguro y memoria efímera.');

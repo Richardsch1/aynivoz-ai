@@ -2,6 +2,22 @@
 
 Este registro describe cambios y comprobaciones realmente realizados. No representa uso comunitario ni resultados de impacto.
 
+## 2026-12-09 · Rechazo de enlaces durante el escaneo de publicación
+
+**Estado inicial:** copia limpia y sincronizada con el remoto `00ecfa6fb6c8b5f01692097723a771d18b16df5d`, sin cambios ajenos. Se revisaron las instrucciones y los pendientes sin leer configuraciones privadas.
+
+**Problema reproducido:** en un proyecto temporal ficticio, una junction `public` apuntaba a otra carpeta del mismo temporal, fuera del proyecto examinado. El comprobador importaba su catálogo antes del escaneo; ese módulo sintético creó una bandera de prueba. La regresión falló porque la bandera existía. No se leyó información privada ni se ejecutó código de terceros. Windows negó con `EPERM` la creación de enlaces de archivo, por lo que ese segundo grupo quedó omitido explícitamente; no se simuló su éxito.
+
+**Cambio:** después de las omisiones existentes, el escaneo admite únicamente archivos regulares y directorios reales según `Dirent`. Rechaza el resto con un mensaje fijo antes de leer, comprobar sintaxis o recorrer la entrada. El catálogo se importa después de completar el escaneo. La nueva regresión de la junction pasa y confirma que la bandera no se creó. Se mantienen `.git`, `node_modules`, `coverage` y el archivo regular local `.env` como omisiones. No se modifica la aplicación, la revisión humana ni Claude opcional desde servidor.
+
+**Verificación local:** Windows, Node v24.12.0. `npm run check`, `npm test`, `git diff --check` y `npm audit --omit=dev --audit-level=high` terminaron sin errores; la auditoría no reportó vulnerabilidades. La suite contiene 89 pruebas: 88 aprobadas y una omitida por permisos de Windows para enlaces de archivo. Los dos grupos nuevos usan únicamente destinos ficticios dentro de un temporal propio; en Linux no admiten esa omisión y deben ejecutar enlaces a archivos `.txt`, `.js` y un destino inexistente, además del directorio enlazado. La limpieza del temporal conserva la comprobación de su ruta. No se añadieron dependencias, telemetría, gastos, despliegues ni llamadas reales a Anthropic, ni se usaron claves de Anthropic o datos de ciudadanos reales.
+
+**Referencias y límites:** se consultaron el 9 de diciembre las referencias oficiales de [Dirent en Node 22](https://nodejs.org/download/release/v22.23.0/docs/api/fs.html#class-fsdirent) e [import()](https://nodejs.org/download/release/v22.23.0/docs/api/esm.html#import-expressions). Sustentan la clasificación de entradas y la carga diferida, no un aislamiento completo. El control no cubre enlaces duros, carreras entre inspección y uso, directorios omitidos, la ruta inicial hasta el proyecto ni el script ya cargado. Un módulo regular importado sigue pudiendo ejecutar código; no se promete sanear todos sus errores ni ejecutar código desconocido de forma segura.
+
+**Fuentes:** las cuatro URLs oficiales del [catálogo](FUENTES.md) quedaron inaccesibles mediante la herramienta el 9 de diciembre, sin código HTTP confirmado. Su texto oficial indexado coincide con contactos y propósitos y hoy mostró rastreos de cuatro meses en las cuatro fuentes. La variación de la URL indexada de Aquafono respecto al día anterior no acredita una redirección actual. Se mantienen los contactos y la fecha de verificación del 27 de octubre; no se confirma disponibilidad actual ni se consideran los bloqueos prueba de enlaces rotos.
+
+**Publicación y próximos pasos:** confirmar el commit remoto y CI en Node 22 y 24, incluidas las 89 pruebas sin omisiones en Ubuntu, antes de terminar. Siguen pendientes descarga en Chrome, zoom al 200 %, lectores de pantalla y validación comunitaria; no se hizo un nuevo recorrido de navegador ni se atribuyen resultados nuevos de esas pruebas. No se afirma adopción, métricas o impacto ni se promete elegibilidad para Claude for OSS.
+
 ## 2026-12-08 · Diagnóstico de sintaxis sin copiar contenido del archivo
 
 **Estado inicial:** copia limpia y sincronizada con el remoto `c9ed38cc28354740e4ff1d9da20a8a89cc58b7b2`, sin cambios ajenos. Se revisaron las instrucciones y los pendientes. No se leyeron archivos de entorno privados.

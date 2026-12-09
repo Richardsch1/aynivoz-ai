@@ -1,5 +1,9 @@
 # Historial
 
+## 2026-12-09
+
+El escaneo de publicación rechaza enlaces simbólicos, junctions y archivos especiales antes de leer su contenido o comprobar sintaxis. El catálogo se importa después del escaneo, evitando cargar previamente uno enlazado desde otra carpeta. Se conservan las omisiones existentes y se documentan los límites del control; no se modifica el flujo local del producto.
+
 ## 2026-12-08
 
 Los fallos de la comprobación de sintaxis JavaScript conservan el rechazo y muestran un aviso genérico en español. Ya no se copia el diagnóstico del subproceso, que podía incluir una línea con datos privados antes del escaneo de patrones. Se mantiene el análisis de contenido del código válido; la protección se limita a ese diagnóstico.

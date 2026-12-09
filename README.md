@@ -110,6 +110,8 @@ En una copia con metadatos Git propios, `npm run check` también revisa cada com
 
 En el disco, el archivo regular local `.env`, con cualquier combinación de mayúsculas, se omite sin leerlo. Las demás variantes privadas y los directorios o enlaces con esos nombres se rechazan antes de leer o recorrer su contenido. Sin metadatos Git propios, como en un ZIP, se mantiene el análisis de archivos y se avisa de que el índice no se comprobó. Este control no revisa el historial ni índices alternativos y no reemplaza la revisión de lo que vas a publicar.
 
+El escaneo de contenido admite archivos regulares y directorios reales; rechaza enlaces simbólicos, junctions y otros tipos de entrada antes de leerlos o comprobar su sintaxis. El catálogo se importa después del escaneo. Se mantienen las omisiones de `.git`, `node_modules`, `coverage` y el `.env` regular local. Este control no es un entorno aislado para ejecutar código desconocido ni protege frente a enlaces duros o cambios de archivos durante la comprobación.
+
 Para comprobar el archivo guardado por un navegador, sigue la [prueba manual de descarga con datos ficticios](docs/PRUEBAS.md). El mensaje «Descarga iniciada» no acredita por sí solo que el archivo se haya guardado ni que su contenido sea correcto.
 
 ## Contribuir
