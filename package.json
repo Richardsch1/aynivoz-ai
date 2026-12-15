@@ -5,7 +5,7 @@
   "description": "MVP abierto en español para organizar problemas comunitarios de agua y saneamiento en Perú.",
   "type": "module",
   "license": "MIT",
-  "engines": { "node": ">=22" },
+  "engines": { "node": ">=22.9.0" },
   "scripts": {
     "start": "node --env-file-if-exists=.env server/index.js",
     "test": "node --test",

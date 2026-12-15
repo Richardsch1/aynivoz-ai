@@ -5,7 +5,7 @@ Gracias por ayudar a mejorar una herramienta comunitaria en una fase inicial. No
 ## Flujo
 
 1. Explica el problema y el cambio propuesto en un issue sin información sensible.
-2. Crea un fork y una rama; ejecuta `npm ci --ignore-scripts` con Node 22 o 24.
+2. Crea un fork y una rama; ejecuta `npm ci --ignore-scripts` con una versión actualizada de Node 22 o 24. El mínimo técnico declarado es 22.9.0; consulta el requisito de arranque en el [README](README.md#ejecutarlo).
 3. Mantén mensajes, errores y ayuda en español claro.
 4. Añade pruebas cuando cambies validaciones, seguridad, rutas o comportamiento relevante.
 5. Ejecuta `npm run check` y `npm test`; revisa también la interfaz móvil y por teclado.

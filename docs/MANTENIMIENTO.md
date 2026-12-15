@@ -2,6 +2,22 @@
 
 Este registro describe cambios y comprobaciones realmente realizados. No representa uso comunitario ni resultados de impacto.
 
+## 2026-12-15 · Mínimo de Node coherente con el comando de inicio
+
+**Estado inicial:** copia limpia y sincronizada con el remoto `9ade0e835f3a1038ade45d75fd7cea99d5b3c9d6`, sin cambios ajenos. Se revisaron las instrucciones y los pendientes sin leer archivos de entorno privados.
+
+**Incompatibilidad documentada:** el manifiesto y el lock admitían Node `>=22`, y las guías decían «22 o 24» o «22+». El comando de inicio ya utilizaba `--env-file-if-exists`, añadido en Node 22.9.0 según la [CLI versionada](https://nodejs.org/download/release/v22.9.0/docs/api/cli.html#--env-file-if-existsconfig) y el [anuncio oficial de esa versión](https://nodejs.org/en/blog/release/v22.9.0), consultados el 15 de diciembre de 2026. Por tanto, el requisito anunciado incluía Node 22.0–22.8, que carece de esa opción. Se confirmó el desfase mediante fuentes primarias; no se instalaron ni ejecutaron esas versiones antiguas para reproducir el fallo.
+
+**Cambio:** ambos manifiestos declaran `>=22.9.0`; README, contribución y arquitectura explican el mismo mínimo. Se distingue el piso técnico histórico de usar parches actuales de las ramas 22 o 24 comprobadas en CI. La [guía oficial de versiones de Node](https://nodejs.org/en/about/previous-releases), consultada hoy, recomienda ramas LTS mantenidas; no certifica la seguridad de una revisión antigua. La matriz no acredita cada versión intermedia ni una ejecución exacta en 22.9.0. El comando de inicio permanece idéntico, al igual que la configuración local opcional, el flujo sin API, la revisión humana y Claude exclusivamente desde servidor.
+
+**Verificación:** Windows, Node v24.12.0. Una comprobación directa confirmó que los dos JSON comparten el requisito y que el comando de inicio no cambió. Con copias de solo los manifiestos en un temporal propio, `npm ci --ignore-scripts --no-audit --no-fund` pasó sin ejecutar scripts; la misma opción de Node también pasó con una ruta ficticia inexistente de configuración y un programa mínimo de prueba. No se leyó el `.env` del proyecto ni se arrancó la aplicación con credenciales reales. Estas comprobaciones no acreditan el arranque en cada versión del rango.
+
+`npm run check`, `npm test`, `git diff --check` y `npm audit --omit=dev --audit-level=high` terminaron sin errores; la auditoría no reportó vulnerabilidades. La suite conserva 89 pruebas: 88 aprobadas y una omitida por permisos de Windows para crear enlaces de archivo. No se añadieron grupos que duplicaran cadenas de metadatos; se verificaron directamente su coherencia, la instalación aislada y la opción requerida, además de ejecutar la suite existente. No se añadieron dependencias, telemetría, gastos, despliegues ni llamadas reales a Anthropic, ni se usaron claves de Anthropic o datos de ciudadanos reales.
+
+**Fuentes del catálogo:** las cuatro URLs oficiales quedaron inaccesibles mediante la herramienta el 15 de diciembre, sin código HTTP confirmado. Su texto oficial indexado coincide con los contactos y propósitos y mostró rastreos de cuatro meses en las cuatro fuentes. Se mantienen los contactos y la fecha de verificación del 27 de octubre: el índice no acredita disponibilidad actual y el bloqueo no demuestra enlaces rotos.
+
+**Publicación y próximos pasos:** confirmar el commit remoto y CI en Node 22 y 24, incluidas las 89 pruebas sin omisiones en Ubuntu, antes de terminar. Siguen pendientes descarga en Chrome, zoom al 200 %, lectores de pantalla, BFCache real y validación comunitaria; no se hizo un nuevo recorrido de navegador ni una descarga. No se atribuyen adopción, métricas o impacto ni se promete elegibilidad para Claude for OSS.
+
 ## 2026-12-09 · Rechazo de enlaces durante el escaneo de publicación
 
 **Estado inicial:** copia limpia y sincronizada con el remoto `00ecfa6fb6c8b5f01692097723a771d18b16df5d`, sin cambios ajenos. Se revisaron las instrucciones y los pendientes sin leer configuraciones privadas.

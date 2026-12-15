@@ -1,6 +1,6 @@
 # Arquitectura del MVP
 
-Node.js 22+ sirve archivos locales y una API opcional sin dependencias de terceros.
+Node.js, con mínimo técnico 22.9.0, sirve archivos locales y una API opcional sin dependencias de terceros. El comando de inicio utiliza `--env-file-if-exists`, incorporado en esa versión. CI comprueba las ramas 22 y 24; se deben usar parches actuales, no instalar el mínimo histórico como recomendación de seguridad.
 
 ```text
 Persona → formulario → validación local → reporte en memoria

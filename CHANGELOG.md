@@ -1,5 +1,9 @@
 # Historial
 
+## 2026-12-15
+
+El mínimo técnico declarado de Node pasa de 22 a 22.9.0 en el manifiesto y su archivo de bloqueo. El comando de inicio ya utilizaba `--env-file-if-exists`, ausente en Node 22.0–22.8. Las guías distinguen ese mínimo de las versiones actualizadas de Node 22 y 24 comprobadas en CI; no cambia el comando ni la carga opcional de configuración local.
+
 ## 2026-12-09
 
 El escaneo de publicación rechaza enlaces simbólicos, junctions y archivos especiales antes de leer su contenido o comprobar sintaxis. El catálogo se importa después del escaneo, evitando cargar previamente uno enlazado desde otra carpeta. Se conservan las omisiones existentes y se documentan los límites del control; no se modifica el flujo local del producto.

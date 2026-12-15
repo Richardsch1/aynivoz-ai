@@ -6,7 +6,9 @@ Herramienta comunitaria de código abierto, en español, para organizar problema
 
 ## Ejecutarlo
 
-Requiere [Node.js](https://nodejs.org/) 22 o 24. Sin dependencias de terceros en ejecución ni compilación.
+Requiere [Node.js](https://nodejs.org/) **22.9.0 o posterior**. Usa una versión con parches actuales de las [ramas mantenidas](https://nodejs.org/en/about/previous-releases) 22 o 24, que se comprueban en CI. Sin dependencias de terceros en ejecución ni compilación.
+
+22.9.0 es el mínimo técnico del comando de inicio, que usa [`--env-file-if-exists`](https://nodejs.org/download/release/v22.9.0/docs/api/cli.html#--env-file-if-existsconfig); no es una recomendación de instalar esa versión antigua. Node 22.0–22.8 no admite esa opción. La matriz de CI comprueba las versiones actuales de sus ramas, sin acreditar cada versión intermedia.
 
 ```sh
 git clone https://github.com/Richardsch1/aynivoz-ai.git
